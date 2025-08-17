@@ -753,6 +753,7 @@ pub const App = struct {
         const egl_display = egl.eglGetPlatformDisplay(egl.EGL_PLATFORM_WAYLAND_KHR, display, null);
         var egl_major: egl.EGLint = 0;
 
+        wm_base.setListener(?*anyopaque, wmBaseListener, null);
         data_device.setListener(*Seat, dataDeviceListener, &first_seat.data);
         selection_device.setListener(*Seat, selectionDeviceListener, &first_seat.data);
 
@@ -1136,6 +1137,15 @@ pub const App = struct {
         return surface;
     }
 };
+
+fn wmBaseListener(wm_base: *xdg.WmBase, event: xdg.WmBase.Event, _: ?*anyopaque) void {
+    log.debug("wm_base_listener: {s}", .{@tagName(event)});
+    switch (event) {
+        .ping => |ping| {
+            wm_base.pong(ping.serial);
+        },
+    }
+}
 
 fn xdgSurfaceListener(xdg_surface: *xdg.Surface, event: xdg.Surface.Event, surface: *Surface) void {
     log.debug("xdg_surface_listener: {s}", .{@tagName(event)});
